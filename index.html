@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELEGAN — Nu Eleh Digantian</title>
+<meta name="description" content="Pencatat skor game kartu ELEGAN untuk 4 pemain.">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #0b2a20;
+    --panel: #12392c;
+    --panel-2: #184838;
+    --line: #2a5f4c;
+    --text: #f3f1e7;
+    --muted: #a9c2b6;
+    --gold: #f0c04a;
+    --gold-ink: #2b2100;
+    --good: #5fd39a;
+    --bad: #ff6b5e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 50% 0, #17503c, var(--bg) 60%) fixed var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.4;
+    -webkit-tap-highlight-color: transparent;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 16px 16px 48px; }
+
+  header { text-align: center; padding: 12px 0 18px; }
+  h1 { margin: 0; font-size: 2rem; letter-spacing: .22em; color: var(--gold); font-weight: 800; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+
+  h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 26px 0 10px; font-weight: 600; }
+
+  .board { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (min-width: 640px) { .board { grid-template-columns: repeat(4, 1fr); } }
+  .pcard {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px; position: relative; min-width: 0;
+  }
+  .pcard.lead { border-color: var(--good); }
+  .pcard.lose { border-color: var(--bad); background: #40201d; }
+  .pcard input.name {
+    width: 100%; background: transparent; border: 0; border-bottom: 1px dashed var(--line);
+    color: var(--text); font: inherit; font-weight: 600; padding: 2px 0 4px; border-radius: 0;
+  }
+  .pcard input.name:focus { outline: none; border-bottom-color: var(--gold); }
+  .total { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 6px; line-height: 1.1; }
+  .total small { font-size: .8rem; font-weight: 500; color: var(--muted); }
+  .bar { height: 6px; background: #0a2219; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; background: var(--gold); border-radius: 99px; transition: width .3s; }
+  .pcard.lose .bar i { background: var(--bad); }
+  .tag { font-size: .7rem; font-weight: 700; margin-top: 8px; min-height: 1.1em; letter-spacing: .04em; }
+  .lead .tag { color: var(--good); }
+  .lose .tag { color: var(--bad); }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 6px 14px; }
+  .row { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .row:last-of-type { border-bottom: 0; }
+  .row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .row-top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pts { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .step label { display: block; font-size: .72rem; color: var(--muted); margin-bottom: 4px; }
+  .step div { display: flex; }
+  .step button {
+    width: 44px; height: 44px; flex: none; border: 1px solid var(--line); background: var(--panel-2);
+    color: var(--text); font-size: 1.3rem; cursor: pointer;
+  }
+  .step button:first-child { border-radius: 10px 0 0 10px; }
+  .step button:last-child { border-radius: 0 10px 10px 0; }
+  .step button:active { background: var(--line); }
+  .step input {
+    flex: 1; min-width: 0; height: 44px; text-align: center; border: 1px solid var(--line); border-width: 1px 0;
+    background: #0a2219; color: var(--text); font: inherit; font-size: 1.1rem; font-weight: 700; border-radius: 0;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  .step input::-webkit-outer-spin-button, .step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .step input:focus { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+  .btn {
+    display: block; width: 100%; border: 0; border-radius: 12px; padding: 14px; font: inherit; font-weight: 700;
+    cursor: pointer; background: var(--gold); color: var(--gold-ink); margin: 12px 0;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); font-weight: 500; padding: 10px; }
+  .btn.danger { color: var(--bad); }
+  .msg { color: var(--bad); font-size: .85rem; min-height: 1.2em; margin: 4px 0 0; text-align: center; }
+
+  .over {
+    background: linear-gradient(135deg, #f0c04a, #e59a2e); color: var(--gold-ink);
+    border-radius: 14px; padding: 18px; text-align: center; margin-top: 18px;
+  }
+  .over h3 { margin: 0 0 6px; font-size: 1.3rem; }
+  .over p { margin: 2px 0; }
+  .over .btn { background: var(--gold-ink); color: var(--gold); margin: 14px 0 0; }
+
+  .tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .92rem; }
+  th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; color: var(--muted); }
+  th { font-size: .75rem; color: var(--muted); font-weight: 600; max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
+  td small { color: var(--muted); display: block; font-size: .72rem; }
+  tr:last-child td { border-bottom: 0; }
+  .empty { padding: 18px; text-align: center; color: var(--muted); font-size: .9rem; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>ELEGAN</h1>
+    <p>Nu Eleh Digantian · berhenti di <span id="limitTxt"></span> poin</p>
+  </header>
+
+  <div class="board" id="board"></div>
+
+  <div class="over" id="over" hidden>
+    <h3>Game Selesai!</h3>
+    <p id="overLose"></p>
+    <p id="overWin"></p>
+    <button class="btn" id="btnNew">Game Baru (mulai dari 0)</button>
+  </div>
+
+  <section id="inputSec">
+    <h2 id="roundTitle"></h2>
+    <div class="panel" id="rows"></div>
+    <p class="msg" id="msg"></p>
+    <button class="btn" id="btnSave">Simpan Putaran</button>
+  </section>
+
+  <h2>Riwayat Putaran</h2>
+  <div class="tablewrap" id="history"></div>
+  <div class="two">
+    <button class="btn ghost" id="btnUndo">↩ Batalkan putaran terakhir</button>
+    <button class="btn ghost danger" id="btnReset">Reset game</button>
+  </div>
+</main>
+
+<script>
+(function () {
+  var LIMIT = 500, P_ANGKA = 5, P_GAMBAR = 10, KEY = 'elegan-sesi';
+  var $ = function (id) { return document.getElementById(id); };
+
+  var state = { names: ['Pemain A', 'Pemain B', 'Pemain C', 'Pemain D'], rounds: [] };
+  try {
+    var s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.names && s.names.length === 4 && Array.isArray(s.rounds)) state = s;
+  } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  // isian putaran yang sedang diketik: [angka, gambar] per pemain
+  var draft = [[0, 0], [0, 0], [0, 0], [0, 0]];
+
+  function totals() {
+    var t = [0, 0, 0, 0];
+    state.rounds.forEach(function (r) { r.forEach(function (v, i) { t[i] += v; }); });
+    return t;
+  }
+  function nm(i) { return state.names[i].trim() || 'Pemain ' + 'ABCD'[i]; }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function who(t, val) {
+    return t.map(function (v, i) { return v === val ? nm(i) : null; }).filter(Boolean).join(' & ');
+  }
+
+  function renderBoard() {
+    var t = totals(), max = Math.max.apply(null, t), min = Math.min.apply(null, t);
+    var over = max >= LIMIT, started = state.rounds.length > 0;
+    var board = $('board');
+    board.innerHTML = '';
+    t.forEach(function (v, i) {
+      var lose = over && v === max, lead = started && v === min && !lose;
+      var c = el('div', 'pcard' + (lose ? ' lose' : lead ? ' lead' : ''));
+      var inp = el('input', 'name');
+      inp.value = state.names[i]; inp.maxLength = 14;
+      inp.setAttribute('aria-label', 'Nama pemain ' + (i + 1));
+      inp.addEventListener('input', function () { state.names[i] = inp.value; save(); renderNames(); });
+      inp.addEventListener('focus', function () { inp.select(); });
+      c.appendChild(inp);
+      var tot = el('div', 'total', String(v));
+      tot.appendChild(el('small', '', ' / ' + LIMIT));
+      c.appendChild(tot);
+      var bar = el('div', 'bar'), fill = el('i');
+      fill.style.width = Math.min(100, v / LIMIT * 100) + '%';
+      bar.appendChild(fill); c.appendChild(bar);
+      c.appendChild(el('div', 'tag', lose ? 'KALAH — DIGANTIAN' : lead ? (over ? 'MENANG' : 'TERKECIL') : ''));
+      board.appendChild(c);
+    });
+
+    $('over').hidden = !over;
+    $('inputSec').hidden = over;
+    if (over) {
+      $('overLose').textContent = 'Kalah: ' + who(t, max) + ' (' + max + ' poin) — digantian!';
+      $('overWin').textContent = 'Menang: ' + who(t, min) + ' (' + min + ' poin)';
+    }
+    $('roundTitle').textContent = 'Putaran ' + (state.rounds.length + 1) + ' — sisa kartu';
+    $('btnUndo').disabled = !started;
+    $('btnUndo').style.opacity = started ? 1 : .4;
+  }
+
+  // perbarui nama di baris input & tabel tanpa mengganggu kolom nama yang sedang diketik
+  function renderNames() {
+    document.querySelectorAll('[data-name]').forEach(function (e) { e.textContent = nm(+e.dataset.name); });
+  }
+
+  function renderRows() {
+    var rows = $('rows');
+    rows.innerHTML = '';
+    draft.forEach(function (d, i) {
+      var row = el('div', 'row'), top = el('div', 'row-top');
+      var b = el('b'); b.dataset.name = i; top.appendChild(b);
+      var pts = el('span', 'pts'); top.appendChild(pts);
+      row.appendChild(top);
+      var steps = el('div', 'steps');
+      [['Kartu angka × ' + P_ANGKA, 0], ['Kartu gambar × ' + P_GAMBAR, 1]].forEach(function (def) {
+        var k = def[1], wrap = el('div', 'step'), lab = el('label', '', def[0]), box = el('div');
+        var minus = el('button', '', '−'), plus = el('button', '', '+'), inp = el('input');
+        minus.type = plus.type = 'button';
+        inp.type = 'number'; inp.min = 0; inp.inputMode = 'numeric'; inp.value = d[k];
+        inp.id = 'in' + i + k; lab.htmlFor = inp.id;
+        minus.setAttribute('aria-label', 'Kurangi'); plus.setAttribute('aria-label', 'Tambah');
+        function set(v) {
+          d[k] = Math.max(0, Math.min(99, Math.floor(v) || 0));
+          pts.textContent = '+' + (d[0] * P_ANGKA + d[1] * P_GAMBAR) + ' poin';
+          $('msg').textContent = '';
+        }
+        minus.addEventListener('click', function () { set(d[k] - 1); inp.value = d[k]; });
+        plus.addEventListener('click', function () { set(d[k] + 1); inp.value = d[k]; });
+        inp.addEventListener('input', function () { set(+inp.value); });
+        inp.addEventListener('focus', function () { inp.select(); });
+        inp.addEventListener('blur', function () { inp.value = d[k]; });
+        box.appendChild(minus); box.appendChild(inp); box.appendChild(plus);
+        wrap.appendChild(lab); wrap.appendChild(box); steps.appendChild(wrap);
+      });
+      pts.textContent = '+' + (d[0] * P_ANGKA + d[1] * P_GAMBAR) + ' poin';
+      row.appendChild(steps);
+      rows.appendChild(row);
+    });
+  }
+
+  function renderHistory() {
+    var h = $('history');
+    h.innerHTML = '';
+    if (!state.rounds.length) {
+      h.appendChild(el('div', 'empty', 'Belum ada putaran. Isi sisa kartu di atas lalu tekan Simpan.'));
+      return;
+    }
+    var table = el('table'), head = el('tr');
+    head.appendChild(el('th', '', 'Putaran'));
+    for (var i = 0; i < 4; i++) { var th = el('th'); th.dataset.name = i; head.appendChild(th); }
+    table.appendChild(head);
+    var run = [0, 0, 0, 0], trs = [];
+    state.rounds.forEach(function (r, n) {
+      var tr = el('tr');
+      tr.appendChild(el('td', '', '#' + (n + 1)));
+      r.forEach(function (v, i) {
+        run[i] += v;
+        var td = el('td', '', String(run[i]));
+        td.appendChild(el('small', '', '+' + v));
+        tr.appendChild(td);
+      });
+      trs.push(tr);
+    });
+    trs.reverse().forEach(function (tr) { table.appendChild(tr); }); // terbaru di atas
+    h.appendChild(table);
+  }
+
+  function render() { renderBoard(); renderRows(); renderHistory(); renderNames(); }
+
+  $('btnSave').addEventListener('click', function () {
+    var r = draft.map(function (d) { return d[0] * P_ANGKA + d[1] * P_GAMBAR; });
+    if (r.every(function (v) { return v === 0; })) {
+      $('msg').textContent = 'Isi dulu sisa kartu pemain yang kalah di putaran ini.';
+      return;
+    }
+    state.rounds.push(r);
+    draft = [[0, 0], [0, 0], [0, 0], [0, 0]];
+    save(); render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  $('btnUndo').addEventListener('click', function () {
+    if (!state.rounds.length) return;
+    if (!confirm('Batalkan putaran ' + state.rounds.length + '?')) return;
+    state.rounds.pop(); save(); render();
+  });
+
+  function newGame() { state.rounds = []; draft = [[0, 0], [0, 0], [0, 0], [0, 0]]; save(); render(); }
+  $('btnNew').addEventListener('click', newGame);
+  $('btnReset').addEventListener('click', function () {
+    if (confirm('Reset game? Semua poin kembali ke 0 (nama pemain tetap).')) newGame();
+  });
+
+  $('limitTxt').textContent = LIMIT;
+  render();
+})();
+</script>
+</body>
+</html>
